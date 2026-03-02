@@ -37,6 +37,7 @@ router.get('/', (req, res) => {
       chats: {
         'POST /api/chats': '创建新对话',
         'GET /api/chats': '获取对话列表',
+        'POST /api/chats/polish': '润色用户输入的消息',
         'GET /api/chats/:id': '获取对话详情',
         'PUT /api/chats/:id': '更新对话',
         'DELETE /api/chats/:id': '删除对话',

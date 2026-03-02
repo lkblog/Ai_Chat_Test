@@ -28,6 +28,16 @@ router.get('/',
   chatController.getChats
 );
 
+// 润色消息
+router.post('/polish',
+  [
+    body('content').notEmpty().withMessage('消息内容不能为空')
+      .isLength({ max: 10000 }).withMessage('消息内容不能超过10000个字符'),
+    validate
+  ],
+  chatController.polishMessage
+);
+
 // 获取对话详情
 router.get('/:id',
   [

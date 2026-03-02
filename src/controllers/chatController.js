@@ -393,6 +393,61 @@ async function sendMessageStream(req, res, next) {
   }
 }
 
+/**
+ * 润色用户输入的消息
+ */
+async function polishMessage(req, res, next) {
+  try {
+    const { content } = req.body;
+
+    if (!content || content.trim() === '') {
+      throw ApiError.badRequest('消息内容不能为空');
+    }
+
+    // 调用AI服务进行润色
+    const aiResult = await aiService.chat([
+      {
+        role: 'system',
+        content: `你是一个专业的文本润色助手。你的任务是对用户的文本进行润色和优化，而不是回答问题或提供解决方案。
+
+润色原则：
+1. 保持原意不变，只改进表达方式
+2. 修正语法错误和错别字
+3. 优化用词，使其更加准确和专业
+4. 改善句式结构，使表达更加流畅
+5. 保持原文的语气和风格
+6. 不要添加新观点或内容
+7. 不要回答问题或提供建议
+8. 直接返回润色后的文本，不要添加任何解释或说明
+
+示例：
+用户输入: "我想问一下这个代码怎么写，因为我不会"
+润色后: "请问这个代码应该如何编写？我对此不太熟悉。"
+
+用户输入: "那个，就是，我想了解一下关于这个功能的实现方式"
+润色后: "我想了解一下这个功能的实现方式。"
+
+请只返回润色后的文本，不要包含任何其他内容。`
+      },
+      {
+        role: 'user',
+        content: `请润色以下文本：\n\n${content}`
+      }
+    ]);
+
+    if (!aiResult.success) {
+      throw ApiError.internal(aiResult.error || 'AI服务暂时不可用');
+    }
+
+    res.json(response.success({
+      original: content,
+      polished: aiResult.content
+    }, '润色成功'));
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   createChat,
   getChats,
@@ -401,5 +456,6 @@ module.exports = {
   deleteChat,
   sendMessage,
   getMessages,
-  sendMessageStream
+  sendMessageStream,
+  polishMessage
 };
